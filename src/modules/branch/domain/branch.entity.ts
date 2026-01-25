@@ -1,10 +1,21 @@
-import { Entity, Column, ManyToOne, JoinColumn } from 'typeorm';
-import { BaseEntity } from '../../../common/base/base.entity';
+import {
+  Entity,
+  Column,
+  ManyToOne,
+  JoinColumn,
+  CreateDateColumn,
+  UpdateDateColumn,
+  DeleteDateColumn,
+  PrimaryGeneratedColumn,
+} from 'typeorm';
 import { Company } from '../../company/domain/company.entity';
 import { CommonStatusEnum } from '../../../common/enums/common-status.enum';
 
 @Entity('branches')
-export class Branch extends BaseEntity {
+export class Branch {
+  @PrimaryGeneratedColumn('increment')
+  id: number;
+
   @Column({ type: 'int' })
   company_id: number;
 
@@ -45,6 +56,27 @@ export class Branch extends BaseEntity {
     default: CommonStatusEnum.ACTIVE,
   })
   status: CommonStatusEnum;
+
+  // Audit fields
+  @Column({ type: 'int', nullable: true })
+  created_by: number | null;
+
+  @CreateDateColumn({ type: 'timestamp', default: () => 'CURRENT_TIMESTAMP' })
+  created_at: Date;
+
+  @Column({ type: 'int', nullable: true })
+  updated_by: number | null;
+
+  @UpdateDateColumn({ type: 'timestamp', nullable: true })
+  updated_at: Date | null;
+
+  @Column({ type: 'int', nullable: true })
+  deleted_by: number | null;
+
+  @DeleteDateColumn({ type: 'timestamp', nullable: true })
+  deleted_at: Date | null;
+
+  //relation area
 
   @ManyToOne(() => Company, { onDelete: 'CASCADE' })
   @JoinColumn({ name: 'company_id' })

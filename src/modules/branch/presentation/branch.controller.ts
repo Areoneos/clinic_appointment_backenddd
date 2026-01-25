@@ -21,7 +21,8 @@ import { CreateBranchDto } from '../application/dto/create-branch.dto';
 import { UpdateBranchDto } from '../application/dto/update-branch.dto';
 import { JwtAuthGuard } from '../../auth/infrastructure/guards/jwt-auth.guard';
 import { AdminGuard } from '../../auth/infrastructure/guards/admin.guard';
-import { CurrentUser } from 'src/common/decorators/current-user.decorator';
+import { CurrentUser } from '../../../common/decorators/current-user.decorator';
+import { Users } from '../../../modules/users/domain/users.entity';
 
 @ApiTags('Branches')
 @ApiBearerAuth('JWT-auth')
@@ -37,9 +38,9 @@ export class BranchController {
   @ApiResponse({ status: 409, description: 'Branch code already exists' })
   async create(
     @Body() createBranchDto: CreateBranchDto,
-    @CurrentUser('id') currentUserId: number,
+    @CurrentUser() currUser: Users,
   ) {
-    return this.branchService.create(createBranchDto, currentUserId);
+    return this.branchService.create(createBranchDto, currUser);
   }
 
   @Get()
@@ -83,7 +84,7 @@ export class BranchController {
   async update(
     @Param('id', ParseIntPipe) id: number,
     @Body() updateBranchDto: UpdateBranchDto,
-    @CurrentUser('id') currentUserId: number,
+    @CurrentUser() currentUserId: number,
   ) {
     return this.branchService.update(id, updateBranchDto, currentUserId);
   }
@@ -96,8 +97,8 @@ export class BranchController {
   @ApiResponse({ status: 404, description: 'Branch not found' })
   async remove(
     @Param('id', ParseIntPipe) id: number,
-    @CurrentUser('id') currentUserId: number,
+    @CurrentUser() currUser: Users,
   ) {
-    return this.branchService.remove(id, currentUserId);
+    return this.branchService.remove(id, currUser);
   }
 }

@@ -3,17 +3,21 @@ import { CompanyRepository } from '../infrastructure/repositories/company.reposi
 import { Company } from '../domain/company.entity';
 import { CreateCompanyDto } from './dto/create-company.dto';
 import { UpdateCompanyDto } from './dto/update-company.dto';
-import { BusinessException } from 'src/common/errors/business-exception';
-import { ErrorCode } from 'src/common/errors/error-codes.enum';
+import { BusinessException } from '../../../common/errors/business-exception';
+import { ErrorCode } from '../../../common/errors/error-codes.enum';
+import { Users } from '../../../modules/users/domain/users.entity';
 
 @Injectable()
 export class CompanyService {
   constructor(private readonly companyRepository: CompanyRepository) {}
 
-  async create(createCompanyDto: CreateCompanyDto, createdBy?: number): Promise<Company> {
+  async create(
+    createCompanyDto: CreateCompanyDto,
+    created_by: Users,
+  ): Promise<Company> {
     const companyData = {
       ...createCompanyDto,
-      created_by: createdBy || null,
+      created_by,
     };
     return this.companyRepository.create(companyData);
   }
@@ -33,14 +37,14 @@ export class CompanyService {
   async update(
     id: number,
     updateCompanyDto: UpdateCompanyDto,
-    updatedBy?: number,
+    updated_by?: Users,
   ): Promise<Company> {
     const company = await this.findOne(id);
-    Object.assign(company, updateCompanyDto, { updated_by: updatedBy });
+    Object.assign(company, updateCompanyDto, { updated_by });
     return this.companyRepository.save(company);
   }
 
-  async remove(id: Company['id'], deletedBy?: number) {
+  async remove(id: Company['id'], deleted_by?: Users) {
     const company = await this.companyRepository.findById(id);
 
     if (!company || company.deleted_at) {
@@ -51,7 +55,7 @@ export class CompanyService {
       );
     }
 
-    await this.companyRepository.softDelete(id, deletedBy);
+    await this.companyRepository.softDelete(id, deleted_by);
 
     return { company };
   }

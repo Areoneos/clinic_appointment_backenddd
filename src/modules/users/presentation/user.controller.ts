@@ -22,6 +22,7 @@ import { UpdateUserDto } from '../application/dto/update-user.dto';
 import { JwtAuthGuard } from '../../auth/infrastructure/guards/jwt-auth.guard';
 import { AdminGuard } from '../../auth/infrastructure/guards/admin.guard';
 import { CurrentUser } from 'src/common/decorators/current-user.decorator';
+import { Users } from '../domain/users.entity';
 
 @ApiTags('Users')
 @ApiBearerAuth('JWT-auth')
@@ -37,9 +38,9 @@ export class UserController {
   @ApiResponse({ status: 409, description: 'Email or User ID already exists' })
   async create(
     @Body() createUserDto: CreateUserDto,
-    @CurrentUser('id') currentUserId: number,
+    @CurrentUser() currUser: Users,
   ) {
-    return this.userService.create(createUserDto, currentUserId);
+    return this.userService.create(createUserDto, currUser);
   }
 
   @Get()
@@ -75,7 +76,7 @@ export class UserController {
   async update(
     @Param('id', ParseIntPipe) id: number,
     @Body() updateUserDto: UpdateUserDto,
-    @CurrentUser('id') currentUserId: number,
+    @CurrentUser() currentUserId: number,
   ) {
     return this.userService.update(id, updateUserDto, currentUserId);
   }
@@ -88,8 +89,8 @@ export class UserController {
   @ApiResponse({ status: 404, description: 'User not found' })
   async remove(
     @Param('id', ParseIntPipe) id: number,
-    @CurrentUser('id') currentUserId: number,
+    @CurrentUser() currUser: Users,
   ) {
-    return this.userService.remove(id, currentUserId);
+    return this.userService.remove(id, currUser);
   }
 }

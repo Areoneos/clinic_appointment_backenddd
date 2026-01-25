@@ -46,24 +46,36 @@ export class CreateBranchDto {
   @MaxLength(10)
   zipcode?: string;
 
-  @ApiPropertyOptional({ description: 'Email address', example: 'branch@company.com' })
+  @ApiPropertyOptional({
+    description: 'Email address',
+    example: 'branch@company.com',
+  })
   @IsEmail()
   @IsOptional()
   email_add?: string;
 
-  @ApiPropertyOptional({ description: 'Telephone number', example: '02-1234-5678' })
+  @ApiPropertyOptional({
+    description: 'Telephone number',
+    example: '02-1234-5678',
+  })
   @IsString()
   @IsOptional()
   @MaxLength(20)
   telephone?: string;
 
-  @ApiPropertyOptional({ description: 'Cellphone number', example: '0912-345-6789' })
+  @ApiPropertyOptional({
+    description: 'Cellphone number',
+    example: '0912-345-6789',
+  })
   @IsString()
   @IsOptional()
   @MaxLength(20)
   cellphone?: string;
 
-  @ApiPropertyOptional({ description: 'Date of establishment', example: '2020-01-01' })
+  @ApiPropertyOptional({
+    description: 'Date of establishment',
+    example: '2020-01-01',
+  })
   @IsDateString()
   @IsOptional()
   date_establishment?: string;

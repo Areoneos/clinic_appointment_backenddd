@@ -40,7 +40,7 @@ export async function seedBranch(dataSource: DataSource): Promise<void> {
       cellphone: '0912-345-6789',
       date_establishment: new Date('2021-01-01'),
       is_main: true,
-      created_by: getUser?.id,
+      created_by: null,
     });
 
     await branchRepository.save(branch);

@@ -6,6 +6,7 @@ import {
   IsNull,
 } from 'typeorm';
 import { BaseEntity } from './base.entity';
+import { Users } from '../../modules/users/domain/users.entity';
 
 export abstract class BaseRepository<T extends BaseEntity> {
   constructor(protected readonly repository: Repository<T>) {}
@@ -33,10 +34,10 @@ export abstract class BaseRepository<T extends BaseEntity> {
     return this.repository.save(entity);
   }
 
-  async softDelete(id: number, deletedBy?: number): Promise<void> {
+  async softDelete(id: number, deleted_by?: Users): Promise<void> {
     const entity = await this.findById(id);
     if (entity) {
-      entity.deleted_by = deletedBy || null;
+      entity.deleted_by = deleted_by || null;
       await this.repository.save(entity);
       await this.repository.softRemove(entity);
     }

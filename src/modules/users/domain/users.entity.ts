@@ -1,9 +1,21 @@
-import { Entity, Column, ManyToOne, JoinColumn, Index } from 'typeorm';
-import { BaseEntity } from '../../../common/base/base.entity';
+import {
+  Entity,
+  Column,
+  ManyToOne,
+  JoinColumn,
+  Index,
+  PrimaryGeneratedColumn,
+  CreateDateColumn,
+  UpdateDateColumn,
+  DeleteDateColumn,
+} from 'typeorm';
 import { Branch } from '../../branch/domain/branch.entity';
 
 @Entity('users')
-export class Users extends BaseEntity {
+export class Users {
+  @PrimaryGeneratedColumn('increment')
+  id: number;
+
   @Column({ type: 'int' })
   branch_id: number;
 
@@ -39,4 +51,25 @@ export class Users extends BaseEntity {
   @ManyToOne(() => Branch, { onDelete: 'CASCADE' })
   @JoinColumn({ name: 'branch_id' })
   branch: Branch;
+
+  @ManyToOne(() => Users, { eager: false, nullable: true })
+  @JoinColumn({ name: 'created_by' })
+  created_by: Users | null;
+
+  @CreateDateColumn({ type: 'timestamp', default: () => 'CURRENT_TIMESTAMP' })
+  created_at: Date;
+
+  @ManyToOne(() => Users, { eager: false, nullable: true })
+  @JoinColumn({ name: 'updated_by' })
+  updated_by: Users | null;
+
+  @UpdateDateColumn({ type: 'timestamp', nullable: true })
+  updated_at: Date | null;
+
+  @ManyToOne(() => Users, { eager: false, nullable: true })
+  @JoinColumn({ name: 'deleted_by' })
+  deleted_by: Users | null;
+
+  @DeleteDateColumn({ type: 'timestamp', nullable: true })
+  deleted_at: Date | null;
 }

@@ -18,7 +18,7 @@ export class UserService {
 
   async create(
     createUserDto: CreateUserDto,
-    createdBy?: number,
+    createdBy?: Users,
   ): Promise<Users> {
     // Check for duplicate email
     const existingEmail = await this.userRepository.findByEmail(
@@ -112,7 +112,7 @@ export class UserService {
     return this.userRepository.save(user);
   }
 
-  async remove(id: number, deletedBy?: number) {
+  async remove(id: number, deleted_by?: Users) {
     const user = await this.userRepository.findById(id);
 
     if (!user || user.deleted_at) {
@@ -123,7 +123,7 @@ export class UserService {
       );
     }
 
-    await this.userRepository.softDelete(id, deletedBy);
+    await this.userRepository.softDelete(id, deleted_by);
 
     return { user };
   }
