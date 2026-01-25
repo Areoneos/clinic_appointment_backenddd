@@ -7,6 +7,7 @@ import {
 } from 'typeorm';
 import { BaseEntity } from '../base/base.entity';
 import { AuditLog } from './audit-log.entity';
+import { Users } from 'src/modules/users/domain/users.entity';
 
 @EventSubscriber()
 export class AuditSubscriber implements EntitySubscriberInterface<BaseEntity> {
@@ -22,7 +23,7 @@ export class AuditSubscriber implements EntitySubscriberInterface<BaseEntity> {
       entity_id: event.entity.id,
       action: 'INSERT',
       after: event.entity,
-      user_id: event.entity?.created_by ?? undefined,
+      user_id: event.entity?.created_by as Users,
     });
     await auditRepo.save(auditLog);
   }
@@ -38,10 +39,7 @@ export class AuditSubscriber implements EntitySubscriberInterface<BaseEntity> {
       action: 'UPDATE',
       before: event.databaseEntity,
       after: event.entity,
-      user_id:
-        event.entity?.updated_by !== undefined
-          ? Number(event.entity.updated_by)
-          : undefined,
+      user_id: event.entity?.updated_by as Users,
     });
     await auditRepo.save(auditLog);
   }
@@ -57,7 +55,7 @@ export class AuditSubscriber implements EntitySubscriberInterface<BaseEntity> {
       action: 'DELETE',
       before: event.entity,
       after: null,
-      user_id: event.entity?.deleted_by ?? undefined,
+      user_id: event.entity?.deleted_by as Users,
     });
     await auditRepo.save(auditLog);
   }

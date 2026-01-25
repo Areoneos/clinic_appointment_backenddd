@@ -24,7 +24,8 @@ import { UpdateCompanyDto } from '../application/dto/update-company.dto';
 import { Company } from '../domain/company.entity';
 import { JwtAuthGuard } from '../../auth/infrastructure/guards/jwt-auth.guard';
 import { AdminGuard } from '../../auth/infrastructure/guards/admin.guard';
-import { CurrentUser } from 'src/common/decorators/current-user.decorator';
+import { CurrentUser } from '../../../common/decorators/current-user.decorator';
+import { Users } from '../../../modules/users/domain/users.entity';
 
 @ApiTags('Companies')
 @ApiBearerAuth('JWT-auth')
@@ -44,9 +45,9 @@ export class CompanyController {
   })
   async create(
     @Body() createCompanyDto: CreateCompanyDto,
-    @CurrentUser('id') currentUserId: number,
+    @CurrentUser() currUsers: Users,
   ): Promise<Company> {
-    return this.companyService.create(createCompanyDto, currentUserId);
+    return this.companyService.create(createCompanyDto, currUsers);
   }
 
   @Get()
@@ -86,9 +87,9 @@ export class CompanyController {
   async update(
     @Param('id', ParseIntPipe) id: number,
     @Body() updateCompanyDto: UpdateCompanyDto,
-    @CurrentUser('id') currentUserId: number,
+    @CurrentUser() currUser: Users,
   ): Promise<Company> {
-    return this.companyService.update(id, updateCompanyDto, currentUserId);
+    return this.companyService.update(id, updateCompanyDto, currUser);
   }
 
   @Delete(':id')
@@ -97,8 +98,8 @@ export class CompanyController {
   @ApiParam({ name: 'id', type: 'number', description: 'Company ID' })
   async remove(
     @Param('id', ParseIntPipe) id: number,
-    @CurrentUser('id') currentUserId: number,
+    @CurrentUser() currUser: Users,
   ) {
-    return this.companyService.remove(id, currentUserId);
+    return this.companyService.remove(id, currUser);
   }
 }

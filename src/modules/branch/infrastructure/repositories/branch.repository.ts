@@ -2,10 +2,10 @@ import { Injectable } from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
 import { Repository, IsNull } from 'typeorm';
 import { Branch } from '../../domain/branch.entity';
-import { BaseRepository } from 'src/common/base/base.repository';
+import { BaseBranchRepository } from './base-branch.repository';
 
 @Injectable()
-export class BranchRepository extends BaseRepository<Branch> {
+export class BranchRepository extends BaseBranchRepository<Branch> {
   constructor(
     @InjectRepository(Branch)
     private readonly branchRepository: Repository<Branch>,

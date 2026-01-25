@@ -22,7 +22,7 @@ export async function seedCompany(dataSource: DataSource): Promise<void> {
       short_name: 'elf',
       company_description: 'Elf Station Inc. is software development company',
       status: CommonStatusEnum.ACTIVE,
-      created_by: getUser?.id,
+      created_by: getUser,
     });
 
     await companyRepository.save(company);

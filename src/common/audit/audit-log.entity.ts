@@ -1,8 +1,11 @@
+import { Users } from '../../modules/users/domain/users.entity';
 import {
   Entity,
   PrimaryGeneratedColumn,
   Column,
   CreateDateColumn,
+  ManyToOne,
+  JoinColumn,
 } from 'typeorm';
 
 @Entity('audit_logs')
@@ -31,8 +34,9 @@ export class AuditLog {
   after?: any;
 
   // Optional ID of the user who performed the action
-  @Column({ nullable: true })
-  user_id?: number;
+  @ManyToOne(() => Users, { eager: false, nullable: true })
+  @JoinColumn({ name: 'user_id' })
+  user_id?: Users;
 
   // Auto-generated timestamp
   @CreateDateColumn()
