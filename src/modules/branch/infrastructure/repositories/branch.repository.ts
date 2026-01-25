@@ -1,0 +1,48 @@
+import { Injectable } from '@nestjs/common';
+import { InjectRepository } from '@nestjs/typeorm';
+import { Repository, IsNull } from 'typeorm';
+import { Branch } from '../../domain/branch.entity';
+import { BaseRepository } from 'src/common/base/base.repository';
+
+@Injectable()
+export class BranchRepository extends BaseRepository<Branch> {
+  constructor(
+    @InjectRepository(Branch)
+    private readonly branchRepository: Repository<Branch>,
+  ) {
+    super(branchRepository);
+  }
+
+  async findByCode(branchCode: string): Promise<Branch | null> {
+    return this.findOne({
+      where: { branch_code: branchCode, deleted_at: IsNull() },
+    });
+  }
+
+  async findByCompany(companyId: number): Promise<Branch[]> {
+    return this.find({
+      where: { company_id: companyId, deleted_at: IsNull() },
+    });
+  }
+
+  async findMainBranch(companyId: number): Promise<Branch | null> {
+    return this.findOne({
+      where: { company_id: companyId, is_main: true, deleted_at: IsNull() },
+    });
+  }
+
+  async findWithCompany(id: number): Promise<Branch | null> {
+    return this.repository.findOne({
+      where: { id, deleted_at: IsNull() },
+      relations: ['company'],
+    });
+  }
+
+  async findAllWithRelations(): Promise<Branch[]> {
+    return this.repository.find({
+      where: { deleted_at: IsNull() },
+      relations: ['company'],
+      order: { created_at: 'DESC' },
+    });
+  }
+}

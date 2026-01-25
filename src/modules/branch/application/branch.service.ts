@@ -1,0 +1,78 @@
+import { HttpStatus, Injectable, NotFoundException, ConflictException } from '@nestjs/common';
+import { BranchRepository } from '../infrastructure/repositories/branch.repository';
+import { Branch } from '../domain/branch.entity';
+import { CreateBranchDto } from './dto/create-branch.dto';
+import { UpdateBranchDto } from './dto/update-branch.dto';
+import { BusinessException } from 'src/common/errors/business-exception';
+import { ErrorCode } from 'src/common/errors/error-codes.enum';
+
+@Injectable()
+export class BranchService {
+  constructor(private readonly branchRepository: BranchRepository) {}
+
+  async create(createBranchDto: CreateBranchDto, createdBy?: number): Promise<Branch> {
+    // Check for duplicate branch code
+    const existingCode = await this.branchRepository.findByCode(createBranchDto.branch_code);
+    if (existingCode) {
+      throw new ConflictException('Branch code already exists');
+    }
+
+    const branchData = {
+      ...createBranchDto,
+      created_by: createdBy || null,
+    };
+
+    return this.branchRepository.create(branchData);
+  }
+
+  async findAll(): Promise<Branch[]> {
+    return this.branchRepository.findAll();
+  }
+
+  async findOne(id: number): Promise<Branch> {
+    const branch = await this.branchRepository.findById(id);
+    if (!branch || branch.deleted_at) {
+      throw new NotFoundException(`Branch with ID ${id} not found`);
+    }
+    return branch;
+  }
+
+  async findByCompany(companyId: number): Promise<Branch[]> {
+    return this.branchRepository.findByCompany(companyId);
+  }
+
+  async findMainBranch(companyId: number): Promise<Branch | null> {
+    return this.branchRepository.findMainBranch(companyId);
+  }
+
+  async update(id: number, updateBranchDto: UpdateBranchDto, updatedBy?: number): Promise<Branch> {
+    const branch = await this.findOne(id);
+
+    // Check for duplicate branch code if being updated
+    if (updateBranchDto.branch_code && updateBranchDto.branch_code !== branch.branch_code) {
+      const existingCode = await this.branchRepository.findByCode(updateBranchDto.branch_code);
+      if (existingCode) {
+        throw new ConflictException('Branch code already exists');
+      }
+    }
+
+    Object.assign(branch, updateBranchDto, { updated_by: updatedBy });
+    return this.branchRepository.save(branch);
+  }
+
+  async remove(id: number, deletedBy?: number) {
+    const branch = await this.branchRepository.findById(id);
+
+    if (!branch || branch.deleted_at) {
+      throw new BusinessException(
+        `Branch doesn't exist!`,
+        ErrorCode.RESOURCE_NOT_FOUND,
+        HttpStatus.NOT_FOUND,
+      );
+    }
+
+    await this.branchRepository.softDelete(id, deletedBy);
+
+    return { branch };
+  }
+}
