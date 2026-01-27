@@ -8,6 +8,7 @@ import {
   Delete,
   ParseIntPipe,
   UseGuards,
+  Query,
 } from '@nestjs/common';
 import {
   ApiTags,
@@ -23,6 +24,7 @@ import { JwtAuthGuard } from '../../auth/infrastructure/guards/jwt-auth.guard';
 import { AdminGuard } from '../../auth/infrastructure/guards/admin.guard';
 import { CurrentUser } from '../../../common/decorators/current-user.decorator';
 import { Users } from '../../../modules/users/domain/users.entity';
+import { GetBranchDto } from '../application/dto/get-branch.dto';
 
 @ApiTags('Branches')
 @ApiBearerAuth('JWT-auth')
@@ -44,10 +46,13 @@ export class BranchController {
   }
 
   @Get()
-  @ApiOperation({ summary: 'Get all branches' })
-  @ApiResponse({ status: 200, description: 'List of all branches' })
-  async findAll() {
-    return this.branchService.findAll();
+  @ApiOperation({ summary: 'Get all branches with pagination' })
+  @ApiResponse({
+  status: 200,
+  description: 'List of branches retrieved successfully',
+  })
+  async getBranches(@Query() query: GetBranchDto) {
+    return this.branchService.findAll(query);
   }
 
   @Get(':id')

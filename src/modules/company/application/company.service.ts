@@ -6,6 +6,7 @@ import { UpdateCompanyDto } from './dto/update-company.dto';
 import { BusinessException } from '../../../common/errors/business-exception';
 import { ErrorCode } from '../../../common/errors/error-codes.enum';
 import { Users } from '../../../modules/users/domain/users.entity';
+import { GetCompanyDto } from './dto/get-company.dto';
 
 @Injectable()
 export class CompanyService {
@@ -22,9 +23,14 @@ export class CompanyService {
     return this.companyRepository.create(companyData);
   }
 
-  async findAll(): Promise<Company[]> {
-    return this.companyRepository.findAll();
-  }
+  async findAll(query: GetCompanyDto): Promise<{ data: Company[]; total: number }> {
+  const { page = 1, limit = 10 } = query;
+  
+  // Skip logic: If you're on page 2 with a limit of 10, skip the first 10.
+  const skip = (page - 1) * limit;
+
+  return this.companyRepository.findAllWithPagination(skip, limit);
+}
 
   async findOne(id: number): Promise<Company> {
     const company = await this.companyRepository.findById(id);

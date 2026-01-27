@@ -8,6 +8,7 @@ import {
   Delete,
   ParseIntPipe,
   UseGuards,
+  Query,
 } from '@nestjs/common';
 import {
   ApiTags,
@@ -23,6 +24,7 @@ import { JwtAuthGuard } from '../../auth/infrastructure/guards/jwt-auth.guard';
 import { AdminGuard } from '../../auth/infrastructure/guards/admin.guard';
 import { CurrentUser } from 'src/common/decorators/current-user.decorator';
 import { Users } from '../domain/users.entity';
+import { GetUserDto } from '../application/dto/get-user.dto';
 
 @ApiTags('Users')
 @ApiBearerAuth('JWT-auth')
@@ -44,10 +46,13 @@ export class UserController {
   }
 
   @Get()
-  @ApiOperation({ summary: 'Get all users' })
-  @ApiResponse({ status: 200, description: 'List of all users' })
-  async findAll() {
-    return this.userService.findAll();
+  @ApiOperation({ summary: 'Get all users with pagination' })
+  @ApiResponse({
+    status: 200,
+    description: 'List of Users retrieved successfully',
+  })
+  async getUsers(@Query() query: GetUserDto) {
+    return this.userService.findAll(query);
   }
 
   @Get(':id')

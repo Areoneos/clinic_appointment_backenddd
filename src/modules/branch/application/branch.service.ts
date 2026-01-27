@@ -11,6 +11,7 @@ import { UpdateBranchDto } from './dto/update-branch.dto';
 import { BusinessException } from '../../../common/errors/business-exception';
 import { ErrorCode } from '../../../common/errors/error-codes.enum';
 import { Users } from '../../../modules/users/domain/users.entity';
+import { GetBranchDto } from './dto/get-branch.dto';
 
 @Injectable()
 export class BranchService {
@@ -36,8 +37,13 @@ export class BranchService {
     return this.branchRepository.create(branchData);
   }
 
-  async findAll(): Promise<Branch[]> {
-    return this.branchRepository.findAll();
+  async findAll(query: GetBranchDto): Promise<{ data: Branch[]; total: number }> {
+    const { page = 1, limit = 10 } = query;
+    
+    // Skip logic: If you're on page 2 with a limit of 10, skip the first 10.
+    const skip = (page - 1) * limit;
+  
+    return this.branchRepository.findAllWithPagination(skip, limit);
   }
 
   async findOne(id: number): Promise<Branch> {

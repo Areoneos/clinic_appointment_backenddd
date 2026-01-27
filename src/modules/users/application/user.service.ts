@@ -11,6 +11,7 @@ import { CreateUserDto } from './dto/create-user.dto';
 import { UpdateUserDto } from './dto/update-user.dto';
 import { BusinessException } from 'src/common/errors/business-exception';
 import { ErrorCode } from 'src/common/errors/error-codes.enum';
+import { GetUserDto } from './dto/get-user.dto';
 
 @Injectable()
 export class UserService {
@@ -50,8 +51,13 @@ export class UserService {
     return this.userRepository.create(userData);
   }
 
-  async findAll(): Promise<Users[]> {
-    return this.userRepository.findAll();
+  async findAll(query: GetUserDto): Promise<{ data: Users[]; total: number }> {
+    const { page = 1, limit = 10 } = query;
+    
+    // Skip logic: If you're on page 2 with a limit of 10, skip the first 10.
+    const skip = (page - 1) * limit;
+  
+    return this.userRepository.findAllWithPagination(skip, limit);
   }
 
   async findById(id: number): Promise<Users | null> {

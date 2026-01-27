@@ -10,6 +10,7 @@ import {
   HttpCode,
   HttpStatus,
   UseGuards,
+  Query,
 } from '@nestjs/common';
 import {
   ApiTags,
@@ -26,6 +27,7 @@ import { JwtAuthGuard } from '../../auth/infrastructure/guards/jwt-auth.guard';
 import { AdminGuard } from '../../auth/infrastructure/guards/admin.guard';
 import { CurrentUser } from '../../../common/decorators/current-user.decorator';
 import { Users } from '../../../modules/users/domain/users.entity';
+import { GetCompanyDto } from '../application/dto/get-company.dto';
 
 @ApiTags('Companies')
 @ApiBearerAuth('JWT-auth')
@@ -51,14 +53,13 @@ export class CompanyController {
   }
 
   @Get()
-  @ApiOperation({ summary: 'Get all companies' })
+  @ApiOperation({ summary: 'Get all companies with pagination' })
   @ApiResponse({
     status: 200,
-    description: 'List of all companies',
-    type: [Company],
+    description: 'List of companies retrieved successfully',
   })
-  async findAll(): Promise<Company[]> {
-    return this.companyService.findAll();
+  async getCompanies(@Query() query: GetCompanyDto) {
+    return this.companyService.findAll(query);
   }
 
   @Get(':id')

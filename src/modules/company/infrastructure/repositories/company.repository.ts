@@ -23,4 +23,15 @@ export class CompanyRepository extends BaseRepository<Company> {
   async findByName(companyName: string): Promise<Company | null> {
     return this.findOne({ where: { company_name: companyName } });
   }
+
+  async findAllWithPagination(skip: number, take: number): Promise<{ data: Company[]; total: number }> {
+  const [data, total] = await this.repository.findAndCount({
+    skip,
+    take,
+    // Add sorting here later!
+    order: { created_at: 'DESC' } 
+  });
+
+    return { data, total };
+  }
 }
