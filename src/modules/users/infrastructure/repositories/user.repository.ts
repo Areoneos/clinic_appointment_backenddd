@@ -46,14 +46,17 @@ export class UserRepository extends BaseRepository<Users> {
     });
   }
 
-  async findAllWithPagination(skip: number, take: number): Promise<{ data: Users[]; total: number }> {
+  async findWithFilters(
+    skip: number,
+    take: number,
+    sortBy: string = 'created_at',
+    sortOrder: 'ASC' | 'DESC' = 'DESC',
+  ): Promise<{ data: Users[]; total: number }> { 
     const [data, total] = await this.repository.findAndCount({
       skip,
       take,
-      // Add sorting here later!
-      order: { created_at: 'DESC' } 
+      order: { [sortBy]: sortOrder } as any,
     });
-  
-      return { data, total };
-    }
+    return { data, total };
+  }
 }

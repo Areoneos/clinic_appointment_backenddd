@@ -24,13 +24,23 @@ export class CompanyService {
   }
 
   async findAll(query: GetCompanyDto): Promise<{ data: Company[]; total: number }> {
-  const { page = 1, limit = 10 } = query;
-  
-  // Skip logic: If you're on page 2 with a limit of 10, skip the first 10.
-  const skip = (page - 1) * limit;
+    const { 
+      page = 1, 
+      limit = 10, 
+      sortBy = 'created_at', 
+      sortOrder = 'DESC' 
+    } = query;
 
-  return this.companyRepository.findAllWithPagination(skip, limit);
-}
+    const skip = (page - 1) * limit;
+
+    // Pass all arguments to the renamed repository method
+    return this.companyRepository.findWithFilters(
+      skip, 
+      limit, 
+      sortBy, 
+      sortOrder
+    );
+  }
 
   async findOne(id: number): Promise<Company> {
     const company = await this.companyRepository.findById(id);

@@ -1,5 +1,5 @@
 import { ApiProperty, ApiPropertyOptional } from '@nestjs/swagger';
-import { IsOptional, IsInt, Min } from 'class-validator';
+import { IsOptional, IsInt, Min, IsString, IsIn } from 'class-validator';
 import { Type } from 'class-transformer';
 
 export class GetCompanyDto {
@@ -24,4 +24,18 @@ export class GetCompanyDto {
   @IsInt()
   @Min(1)
   limit?: number = 10;
+
+  @ApiPropertyOptional({ 
+  description: 'Field to sort by', 
+  enum: ['company_name', 'short_name', 'created_at'], // Added your superior's requirements
+  default: 'created_at' 
+  })
+  @IsOptional()
+  @IsIn(['company_name', 'short_name', 'created_at'])
+  sortBy?: string = 'created_at';
+
+  @ApiPropertyOptional({ description: 'Order of sorting', enum: ['ASC', 'DESC'], default: 'DESC' })
+  @IsOptional()
+  @IsIn(['ASC', 'DESC'])
+  sortOrder?: 'ASC' | 'DESC' = 'DESC';
 }

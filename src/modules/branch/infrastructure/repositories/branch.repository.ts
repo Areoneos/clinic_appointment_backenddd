@@ -46,14 +46,25 @@ export class BranchRepository extends BaseBranchRepository<Branch> {
     });
   }
 
-  async findAllWithPagination(skip: number, take: number): Promise<{ data: Branch[]; total: number }> {
-    const [data, total] = await this.repository.findAndCount({
-      skip,
-      take,
-      // Add sorting here later!
-      order: { created_at: 'DESC' } 
-    });
-  
-      return { data, total };
+  async findWithFilters(
+    skip: number,
+    take: number,
+    sortBy: string = 'created_at',
+    sortOrder: 'ASC' | 'DESC' = 'DESC',
+  ) {
+    const queryBuilder = this.repository.createQueryBuilder('branch')
+      .leftJoinAndSelect('branch.company', 'company') // Connect to the company table
+      .skip(skip)
+      .take(take);
+
+    // Check if we are sorting by the related company field
+    if (sortBy === 'company_short_name') {
+      queryBuilder.orderBy('company.short_name', sortOrder);
+    } else {
+      queryBuilder.orderBy(`branch.${sortBy}`, sortOrder);
+    }
+
+    const [data, total] = await queryBuilder.getManyAndCount();
+    return { data, total };
   }
 }

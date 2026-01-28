@@ -1,5 +1,5 @@
 import { ApiProperty, ApiPropertyOptional } from '@nestjs/swagger';
-import { IsOptional, IsInt, Min } from 'class-validator';
+import { IsOptional, IsInt, Min, IsString, IsIn } from 'class-validator';
 import { Type } from 'class-transformer';
 
 export class GetUserDto {
@@ -24,4 +24,22 @@ export class GetUserDto {
   @IsInt()
   @Min(1)
   limit?: number = 10;
+
+  @ApiPropertyOptional({ 
+    description: 'Field to sort by', 
+    enum: ['id', 'last_name', 'first_name', 'created_at'], 
+    default: 'id' 
+  })
+  @IsOptional()
+  @IsString()
+  @IsIn(['id', 'last_name', 'first_name', 'created_at'])
+  sortBy?: string = 'id';
+
+  @ApiPropertyOptional({ 
+    enum: ['ASC', 'DESC'],
+    default: 'ASC' 
+  })
+  @IsOptional()
+  @IsIn(['ASC', 'DESC'])
+  sortOrder?: 'ASC' | 'DESC' = 'ASC';
 }

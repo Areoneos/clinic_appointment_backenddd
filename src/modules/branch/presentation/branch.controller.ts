@@ -46,7 +46,7 @@ export class BranchController {
   }
 
   @Get()
-  @ApiOperation({ summary: 'Get all branches with pagination' })
+  @ApiOperation({ summary: 'Get all branches with filters' })
   @ApiResponse({
   status: 200,
   description: 'List of branches retrieved successfully',

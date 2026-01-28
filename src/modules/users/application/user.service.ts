@@ -51,14 +51,12 @@ export class UserService {
     return this.userRepository.create(userData);
   }
 
-  async findAll(query: GetUserDto): Promise<{ data: Users[]; total: number }> {
-    const { page = 1, limit = 10 } = query;
-    
-    // Skip logic: If you're on page 2 with a limit of 10, skip the first 10.
-    const skip = (page - 1) * limit;
-  
-    return this.userRepository.findAllWithPagination(skip, limit);
-  }
+  async findAll(query: GetUserDto) {
+  const { page = 1, limit = 10, sortBy = 'created_at', sortOrder = 'DESC' } = query;
+  const skip = (page - 1) * limit;
+
+  return this.userRepository.findWithFilters(skip, limit, sortBy, sortOrder);
+}
 
   async findById(id: number): Promise<Users | null> {
     return this.userRepository.findById(id);

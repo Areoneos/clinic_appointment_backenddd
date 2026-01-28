@@ -37,14 +37,12 @@ export class BranchService {
     return this.branchRepository.create(branchData);
   }
 
-  async findAll(query: GetBranchDto): Promise<{ data: Branch[]; total: number }> {
-    const { page = 1, limit = 10 } = query;
-    
-    // Skip logic: If you're on page 2 with a limit of 10, skip the first 10.
-    const skip = (page - 1) * limit;
-  
-    return this.branchRepository.findAllWithPagination(skip, limit);
-  }
+  async findAll(query: GetBranchDto) {
+  const { page = 1, limit = 10, sortBy = 'created_at', sortOrder = 'DESC' } = query;
+  const skip = (page - 1) * limit;
+
+  return this.branchRepository.findWithFilters(skip, limit, sortBy, sortOrder);
+}
 
   async findOne(id: number): Promise<Branch> {
     const branch = await this.branchRepository.findById(id);

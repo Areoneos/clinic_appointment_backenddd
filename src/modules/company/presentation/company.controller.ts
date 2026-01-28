@@ -53,7 +53,7 @@ export class CompanyController {
   }
 
   @Get()
-  @ApiOperation({ summary: 'Get all companies with pagination' })
+  @ApiOperation({ summary: 'Get all companies with filters' })
   @ApiResponse({
     status: 200,
     description: 'List of companies retrieved successfully',

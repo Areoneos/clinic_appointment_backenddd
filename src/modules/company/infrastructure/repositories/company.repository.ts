@@ -24,14 +24,18 @@ export class CompanyRepository extends BaseRepository<Company> {
     return this.findOne({ where: { company_name: companyName } });
   }
 
-  async findAllWithPagination(skip: number, take: number): Promise<{ data: Company[]; total: number }> {
-  const [data, total] = await this.repository.findAndCount({
-    skip,
-    take,
-    // Add sorting here later!
-    order: { created_at: 'DESC' } 
-  });
-
-    return { data, total };
+  async findWithFilters( // Rename to avoid BaseRepository conflicts
+    skip: number,
+    take: number,
+    sortBy: string = 'created_at',
+    sortOrder: 'ASC' | 'DESC' = 'DESC',
+  ): Promise<{ data: Company[]; total: number }> {
+    return await this.repository.findAndCount({
+      skip,
+      take,
+      order: {
+        [sortBy]: sortOrder,
+      } as any,
+    }).then(([data, total]) => ({ data, total }));
   }
 }

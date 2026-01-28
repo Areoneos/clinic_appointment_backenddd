@@ -46,7 +46,7 @@ export class UserController {
   }
 
   @Get()
-  @ApiOperation({ summary: 'Get all users with pagination' })
+  @ApiOperation({ summary: 'Get all users with filters' })
   @ApiResponse({
     status: 200,
     description: 'List of Users retrieved successfully',
