@@ -38,17 +38,34 @@ export class BranchService {
   }
 
   async findAll(query: GetBranchDto) {
-  const { page = 1, limit = 10, sortBy = 'created_at', sortOrder = 'DESC' } = query;
-  const skip = (page - 1) * limit;
+    const { page = 1, limit = 10, sort, search, status } = query;
+    const skip = (page - 1) * limit;
 
-  return this.branchRepository.findWithFilters(skip, limit, sortBy, sortOrder);
-}
+    // Change 'data' to 'items' to match the repository's new return key
+    const { items, total } = await this.branchRepository.findWithFilters(
+      skip, 
+      limit, 
+      sort, 
+      search, 
+      status
+    );
+
+    return {
+      items, // This now matches the flattened structure we want
+      total,
+      page: Number(page),
+      limit: Number(limit),
+    };
+  }
 
   async findOne(id: number): Promise<Branch> {
-    const branch = await this.branchRepository.findById(id);
-    if (!branch || branch.deleted_at) {
+    const branch = await this.branchRepository.findWithCompany(id);
+
+    // Guard Clause: If the branch doesn't exist, tell the user
+    if (!branch) {
       throw new NotFoundException(`Branch with ID ${id} not found`);
     }
+
     return branch;
   }
 
@@ -65,9 +82,15 @@ export class BranchService {
     updateBranchDto: UpdateBranchDto,
     updatedBy?: number,
   ): Promise<Branch> {
-    const branch = await this.findOne(id);
+    // 1. Fetch the branch
+    const branch = await this.branchRepository.findWithCompany(id);
 
-    // Check for duplicate branch code if being updated
+    // 2. THE GUARD: Fixes the 'branch' is possibly 'null' error
+    if (!branch) {
+      throw new NotFoundException(`Branch with ID ${id} not found`);
+    }
+
+    // 3. Check for duplicate branch code
     if (
       updateBranchDto.branch_code &&
       updateBranchDto.branch_code !== branch.branch_code
@@ -80,6 +103,7 @@ export class BranchService {
       }
     }
 
+    // 4. Merge changes and save
     Object.assign(branch, updateBranchDto, { updated_by: updatedBy });
     return this.branchRepository.save(branch);
   }

@@ -52,7 +52,9 @@ export class BranchController {
   description: 'List of branches retrieved successfully',
   })
   async getBranches(@Query() query: GetBranchDto) {
-    return this.branchService.findAll(query);
+  const result = await this.branchService.findAll(query);
+  
+  return result;
   }
 
   @Get(':id')

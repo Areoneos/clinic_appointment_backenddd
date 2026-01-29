@@ -49,22 +49,53 @@ export class BranchRepository extends BaseBranchRepository<Branch> {
   async findWithFilters(
     skip: number,
     take: number,
-    sortBy: string = 'created_at',
-    sortOrder: 'ASC' | 'DESC' = 'DESC',
+    sort?: string,
+    search?: string,
+    status?: string,
   ) {
     const queryBuilder = this.repository.createQueryBuilder('branch')
-      .leftJoinAndSelect('branch.company', 'company') // Connect to the company table
+      .leftJoinAndSelect('branch.company', 'company')
+      .where('branch.deleted_at IS NULL') 
       .skip(skip)
       .take(take);
 
-    // Check if we are sorting by the related company field
-    if (sortBy === 'company_short_name') {
-      queryBuilder.orderBy('company.short_name', sortOrder);
+    // 1. Dynamic Sorting Logic
+    if (sort) {
+      try {
+        const sortOptions = JSON.parse(sort);
+        sortOptions.forEach((s: { selector: string; desc: boolean }) => {
+          const direction = s.desc ? 'DESC' : 'ASC';
+          
+          if (s.selector === 'company_short_name') {
+            queryBuilder.addOrderBy('company.short_name', direction);
+          } else {
+            // Trusts frontend selector for dynamic column sorting
+            queryBuilder.addOrderBy(`branch.${s.selector}`, direction);
+          }
+        });
+      } catch (e) {
+        queryBuilder.orderBy('branch.created_at', 'DESC');
+      }
     } else {
-      queryBuilder.orderBy(`branch.${sortBy}`, sortOrder);
+      queryBuilder.orderBy('branch.created_at', 'DESC');
+    }
+
+    // 2. Search Logic (Branch Name or Branch Code)
+    if (search) {
+      queryBuilder.andWhere(
+        '(branch.branch_name LIKE :search OR branch.branch_code LIKE :search)',
+        { search: `%${search}%` },
+      );
+    }
+
+    // 3. Status Logic
+    if (status) {
+      queryBuilder.andWhere('branch.status = :status', { status });
     }
 
     const [data, total] = await queryBuilder.getManyAndCount();
-    return { data, total };
+
+    // Renaming 'data' to 'items' here helps fix the double-data issue in the interceptor
+    return { items: data, total }; 
   }
 }

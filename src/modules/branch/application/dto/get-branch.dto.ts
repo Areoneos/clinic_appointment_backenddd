@@ -26,18 +26,20 @@ export class GetBranchDto {
   limit?: number = 10;
 
   @ApiPropertyOptional({ 
-  enum: ['branch_name', 'company_short_name', 'created_at'], 
-  default: 'created_at' 
+    description: 'JSON string for sorting: [{"selector":"branch_code","desc":true}]',
+    example: '[{"selector":"branch_code","desc":true}]' 
   })
   @IsOptional()
-  @IsIn(['branch_name', 'company_short_name', 'created_at'])
-  sortBy?: string = 'created_at';
+  @IsString()
+  sort?: string; 
 
-  @ApiPropertyOptional({ 
-    enum: ['ASC', 'DESC'], 
-    default: 'DESC' 
-  })
-  @IsOptional() 
-  @IsIn(['ASC', 'DESC'])
-  sortOrder?: 'ASC' | 'DESC' = 'DESC';
+  @ApiPropertyOptional({ description: 'Search by Branch Name or Code' })
+  @IsOptional()
+  @IsString()
+  search?: string; 
+
+  @ApiPropertyOptional({ description: 'Filter by Status' })
+  @IsOptional()
+  @IsString() 
+  status?: string; 
 }
