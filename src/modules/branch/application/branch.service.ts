@@ -80,31 +80,27 @@ export class BranchService {
   async update(
     id: number,
     updateBranchDto: UpdateBranchDto,
-    updatedBy?: number,
+    updatedBy?: any,
   ): Promise<Branch> {
-    // 1. Fetch the branch
     const branch = await this.branchRepository.findWithCompany(id);
-
-    // 2. THE GUARD: Fixes the 'branch' is possibly 'null' error
     if (!branch) {
       throw new NotFoundException(`Branch with ID ${id} not found`);
     }
 
-    // 3. Check for duplicate branch code
-    if (
-      updateBranchDto.branch_code &&
-      updateBranchDto.branch_code !== branch.branch_code
-    ) {
-      const existingCode = await this.branchRepository.findByCode(
-        updateBranchDto.branch_code,
-      );
-      if (existingCode) {
-        throw new ConflictException('Branch code already exists');
-      }
-    }
+    const userId = typeof updatedBy === 'object' ? updatedBy.id : updatedBy;
 
-    // 4. Merge changes and save
-    Object.assign(branch, updateBranchDto, { updated_by: updatedBy });
+    delete (branch as any).company;
+
+    const updatedData: Partial<Branch> = {
+      ...updateBranchDto,
+      date_establishment: updateBranchDto.date_establishment 
+        ? new Date(updateBranchDto.date_establishment) 
+        : branch.date_establishment,
+      company_id: updateBranchDto.company_id || branch.company_id,
+      updated_by: userId || branch.updated_by,
+    };
+
+    Object.assign(branch, updatedData);
     return this.branchRepository.save(branch);
   }
 
