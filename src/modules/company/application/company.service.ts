@@ -6,6 +6,7 @@ import { UpdateCompanyDto } from './dto/update-company.dto';
 import { BusinessException } from '../../../common/errors/business-exception';
 import { ErrorCode } from '../../../common/errors/error-codes.enum';
 import { Users } from '../../../modules/users/domain/users.entity';
+import { GetCompanyDto } from './dto/get-company.dto';
 
 @Injectable()
 export class CompanyService {
@@ -22,8 +23,23 @@ export class CompanyService {
     return this.companyRepository.create(companyData);
   }
 
-  async findAll(): Promise<Company[]> {
-    return this.companyRepository.findAll();
+  async findAll(query: GetCompanyDto): Promise<{ data: Company[]; total: number }> {
+    const { 
+      page = 1, 
+      limit = 10, 
+      sortBy = 'created_at', 
+      sortOrder = 'DESC' 
+    } = query;
+
+    const skip = (page - 1) * limit;
+
+    // Pass all arguments to the renamed repository method
+    return this.companyRepository.findWithFilters(
+      skip, 
+      limit, 
+      sortBy, 
+      sortOrder
+    );
   }
 
   async findOne(id: number): Promise<Company> {

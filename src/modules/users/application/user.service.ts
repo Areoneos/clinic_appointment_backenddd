@@ -11,6 +11,7 @@ import { CreateUserDto } from './dto/create-user.dto';
 import { UpdateUserDto } from './dto/update-user.dto';
 import { BusinessException } from 'src/common/errors/business-exception';
 import { ErrorCode } from 'src/common/errors/error-codes.enum';
+import { GetUserDto } from './dto/get-user.dto';
 
 @Injectable()
 export class UserService {
@@ -50,9 +51,12 @@ export class UserService {
     return this.userRepository.create(userData);
   }
 
-  async findAll(): Promise<Users[]> {
-    return this.userRepository.findAll();
-  }
+  async findAll(query: GetUserDto) {
+  const { page = 1, limit = 10, sortBy = 'created_at', sortOrder = 'DESC' } = query;
+  const skip = (page - 1) * limit;
+
+  return this.userRepository.findWithFilters(skip, limit, sortBy, sortOrder);
+}
 
   async findById(id: number): Promise<Users | null> {
     return this.userRepository.findById(id);

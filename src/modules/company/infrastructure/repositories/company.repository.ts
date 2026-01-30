@@ -23,4 +23,19 @@ export class CompanyRepository extends BaseRepository<Company> {
   async findByName(companyName: string): Promise<Company | null> {
     return this.findOne({ where: { company_name: companyName } });
   }
+
+  async findWithFilters( // Rename to avoid BaseRepository conflicts
+    skip: number,
+    take: number,
+    sortBy: string = 'created_at',
+    sortOrder: 'ASC' | 'DESC' = 'DESC',
+  ): Promise<{ data: Company[]; total: number }> {
+    return await this.repository.findAndCount({
+      skip,
+      take,
+      order: {
+        [sortBy]: sortOrder,
+      } as any,
+    }).then(([data, total]) => ({ data, total }));
+  }
 }

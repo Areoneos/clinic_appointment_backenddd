@@ -45,4 +45,18 @@ export class UserRepository extends BaseRepository<Users> {
       order: { created_at: 'DESC' },
     });
   }
+
+  async findWithFilters(
+    skip: number,
+    take: number,
+    sortBy: string = 'created_at',
+    sortOrder: 'ASC' | 'DESC' = 'DESC',
+  ): Promise<{ data: Users[]; total: number }> { 
+    const [data, total] = await this.repository.findAndCount({
+      skip,
+      take,
+      order: { [sortBy]: sortOrder } as any,
+    });
+    return { data, total };
+  }
 }
