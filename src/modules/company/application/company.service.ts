@@ -23,24 +23,25 @@ export class CompanyService {
     return this.companyRepository.create(companyData);
   }
 
-  async findAll(query: GetCompanyDto): Promise<{ data: Company[]; total: number }> {
-    const { 
-      page = 1, 
-      limit = 10, 
-      sortBy = 'created_at', 
-      sortOrder = 'DESC' 
-    } = query;
-
-    const skip = (page - 1) * limit;
-
-    // Pass all arguments to the renamed repository method
-    return this.companyRepository.findWithFilters(
-      skip, 
-      limit, 
-      sortBy, 
-      sortOrder
-    );
-  }
+  async findAll(query: GetCompanyDto) {
+      const { page = 1, limit = 10, sort, search, status } = query;
+      const skip = (page - 1) * limit;
+  
+      const { items, total } = await this.companyRepository.findWithFilters(
+        skip, 
+        limit, 
+        sort, 
+        search, 
+        status
+      );
+  
+      return {
+        items, 
+        total,
+        page: Number(page),
+        limit: Number(limit),
+      };
+    }
 
   async findOne(id: number): Promise<Company> {
     const company = await this.companyRepository.findById(id);
@@ -53,10 +54,23 @@ export class CompanyService {
   async update(
     id: number,
     updateCompanyDto: UpdateCompanyDto,
-    updated_by?: Users,
+    updatedBy?: any,
   ): Promise<Company> {
-    const company = await this.findOne(id);
-    Object.assign(company, updateCompanyDto, { updated_by });
+    const company = await this.companyRepository.findOne({ where: { id } });
+    
+    if (!company) {
+      throw new NotFoundException(`Company with ID ${id} not found`);
+    }
+
+    const userId = typeof updatedBy === 'object' ? updatedBy.id : updatedBy;
+
+    const updatedData: Partial<Company> = {
+      ...updateCompanyDto,
+      // REMOVED: date_establishment logic is gone to keep the schema clean
+      updated_by: userId || company.updated_by,
+    };
+
+    Object.assign(company, updatedData);
     return this.companyRepository.save(company);
   }
 

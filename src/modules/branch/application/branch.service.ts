@@ -73,8 +73,21 @@ export class BranchService {
     return this.branchRepository.findByCompany(companyId);
   }
 
-  async findMainBranch(companyId: number): Promise<Branch | null> {
-    return this.branchRepository.findMainBranch(companyId);
+  async findMainBranch(companyId: number): Promise<Branch> {
+    const mainBranch = await this.branchRepository.findOne({
+      where: { 
+        company_id: companyId, 
+        is_main: true 
+      }
+    });
+
+    if (!mainBranch) {
+      throw new NotFoundException(
+        `Main branch for Company ID ${companyId} not found.`
+      );
+    }
+
+    return mainBranch;
   }
 
   async update(

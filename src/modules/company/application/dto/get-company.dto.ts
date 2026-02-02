@@ -25,17 +25,30 @@ export class GetCompanyDto {
   @Min(1)
   limit?: number = 10;
 
+  // UPDATED: Matches Company fields
   @ApiPropertyOptional({ 
-  description: 'Field to sort by', 
-  enum: ['company_name', 'short_name', 'created_at'], // Added your superior's requirements
-  default: 'created_at' 
+    description: 'JSON string for sorting: [{"selector":"company_name","desc":true}]',
+    example: '[{"selector":"company_name","desc":true}]' 
   })
   @IsOptional()
-  @IsIn(['company_name', 'short_name', 'created_at'])
-  sortBy?: string = 'created_at';
+  @IsString()
+  sort?: string;
 
+  // REMOVAL SUGGESTION: If you are using the JSON 'sort' logic above, 
+  // you don't actually need sortOrder anymore as 'desc' is inside the JSON.
   @ApiPropertyOptional({ description: 'Order of sorting', enum: ['ASC', 'DESC'], default: 'DESC' })
   @IsOptional()
   @IsIn(['ASC', 'DESC'])
   sortOrder?: 'ASC' | 'DESC' = 'DESC';
+
+  // UPDATED: Matches Company search requirements
+  @ApiPropertyOptional({ description: 'Search by Company Name or Short Name' })
+  @IsOptional()
+  @IsString()
+  search?: string;
+
+  @ApiPropertyOptional({ description: 'Filter by Status' })
+  @IsOptional()
+  @IsString() 
+  status?: string;
 }

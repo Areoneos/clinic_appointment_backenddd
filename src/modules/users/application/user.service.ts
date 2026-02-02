@@ -52,11 +52,26 @@ export class UserService {
   }
 
   async findAll(query: GetUserDto) {
-  const { page = 1, limit = 10, sortBy = 'created_at', sortOrder = 'DESC' } = query;
-  const skip = (page - 1) * limit;
+    const { 
+      page = 1, 
+      limit = 10, 
+      sort,   
+      search, 
+      status 
+    } = query;
 
-  return this.userRepository.findWithFilters(skip, limit, sortBy, sortOrder);
-}
+    const skip = (page - 1) * limit;
+
+    const { items, total } = await this.userRepository.findWithFilters(
+      skip, 
+      limit, 
+      sort, 
+      search, 
+      status
+    );
+
+    return { items, total, page, limit };
+  }
 
   async findById(id: number): Promise<Users | null> {
     return this.userRepository.findById(id);
@@ -81,9 +96,10 @@ export class UserService {
   async update(
     id: number,
     updateUserDto: UpdateUserDto,
-    updatedBy?: number,
+    updatedBy?: any,
   ): Promise<Users> {
-    const user = await this.findOne(id);
+    const user = await this.userRepository.findOne({ where: { id } });
+    if (!user) throw new NotFoundException(`User #${id} not found`);
 
     // Check for duplicate email if being updated
     if (updateUserDto.email && updateUserDto.email !== user.email) {
@@ -112,7 +128,11 @@ export class UserService {
       updateUserDto['salt'] = salt;
     }
 
-    Object.assign(user, updateUserDto, { updated_by: updatedBy });
+    const actingUserId = typeof updatedBy === 'object' ? updatedBy.id : updatedBy;
+
+    Object.assign(user, updateUserDto, { 
+      updated_by: actingUserId || user.updated_by 
+    });
     return this.userRepository.save(user);
   }
 

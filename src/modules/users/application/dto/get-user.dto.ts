@@ -26,20 +26,20 @@ export class GetUserDto {
   limit?: number = 10;
 
   @ApiPropertyOptional({ 
-    description: 'Field to sort by', 
-    enum: ['id', 'last_name', 'first_name', 'created_at'], 
-    default: 'id' 
+    description: 'JSON string for sorting: [{"selector":"branch_code","desc":true}]',
+    example: '[{"selector":"branch_code","desc":true}]' 
   })
   @IsOptional()
   @IsString()
-  @IsIn(['id', 'last_name', 'first_name', 'created_at'])
-  sortBy?: string = 'id';
+  sort?: string; 
 
-  @ApiPropertyOptional({ 
-    enum: ['ASC', 'DESC'],
-    default: 'ASC' 
-  })
+  @ApiPropertyOptional({ description: 'Search by Last name, First name, UserID, or Status' })
   @IsOptional()
-  @IsIn(['ASC', 'DESC'])
-  sortOrder?: 'ASC' | 'DESC' = 'ASC';
+  @IsString()
+  search?: string; 
+
+  @ApiPropertyOptional({ description: 'Filter by Status' })
+  @IsOptional()
+  @IsString() 
+  status?: string;
 }
