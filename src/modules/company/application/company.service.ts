@@ -54,7 +54,7 @@ export class CompanyService {
   async update(
     id: number,
     updateCompanyDto: UpdateCompanyDto,
-    updatedBy?: any,
+    updatedBy?: Users,
   ): Promise<Company> {
     const company = await this.companyRepository.findOne({ where: { id } });
     
@@ -66,8 +66,7 @@ export class CompanyService {
 
     const updatedData: Partial<Company> = {
       ...updateCompanyDto,
-      // REMOVED: date_establishment logic is gone to keep the schema clean
-      updated_by: userId || company.updated_by,
+      updated_by: updatedBy || company.updated_by,
     };
 
     Object.assign(company, updatedData);
